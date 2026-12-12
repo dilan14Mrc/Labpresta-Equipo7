@@ -2,6 +2,7 @@ package com.labpresta.modelo;
 
 import java.time.LocalDate;
 import java.util.Objects;
+import java.time.temporal.ChronoUnit;
 
 public class Prestamo {
 
@@ -31,6 +32,9 @@ public class Prestamo {
         if (fechaDevolucion != null) {
             registrarDevolucion(fechaDevolucion);
         }
+    }
+    public long diasDeAtraso(LocalDate hoy) {
+        return ChronoUnit.DAYS.between(fechaLimite, hoy);
     }
 
     public Equipo getEquipo() {
