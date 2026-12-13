@@ -62,4 +62,24 @@ void cp2_devolverElMismoDiaNoEsTardia() {
 
     assertEquals(0, tardias);
 }
+    @Test
+    void cp10_sinDevolverNoCuentaComoTardia() {
+        // 1. Datos: Límite 10/12, sin devolver (fechaDevolucion = null)
+        LocalDate fechaPrestamo = LocalDate.of(2026, 12, 9);
+        LocalDate fechaLimite = LocalDate.of(2026, 12, 10);
+        
+        Equipo equipo = new Equipo("LAP-01", TipoEquipo.LAPTOP, "Laptop", new Prestado());
+        Usuario usuario = new Usuario("1700000001", "Usuario de prueba", TipoUsuario.ESTUDIANTE, "0991234567");
+        
+        // 5to parámetro null = sin devolver
+        Prestamo prestamo = new Prestamo(equipo, usuario, fechaPrestamo, fechaLimite, null);
+        List<Prestamo> prestamos = List.of(prestamo);
+        
+        // 2. Ejecutar
+        PoliticaBloqueo politica = new PoliticaBloqueo();
+        int tardias = politica.contarTardias(prestamos, usuario.getCedula());
+        
+        // 3. Comprobar que es 0 (no cuenta como tardía)
+        assertEquals(0, tardias);
+    }
 }
