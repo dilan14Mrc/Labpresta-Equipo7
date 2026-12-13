@@ -1,0 +1,33 @@
+package com.labpresta;
+
+import com.labpresta.modelo.*;
+import java.time.LocalDate;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+public class PoliticaBloqueoTest {
+
+    @Test
+    void cp1_devolucionDespuesDelLimiteEsTardia() {
+        // 1. Datos del CP1 (Hoy 12/12/2026, Límite 10/12, Devuelto 11/12)
+        LocalDate fechaPrestamo = LocalDate.of(2026, 12, 9);
+        LocalDate fechaLimite = LocalDate.of(2026, 12, 10);
+        LocalDate fechaDevolucion = LocalDate.of(2026, 12, 11);
+        
+        Equipo equipo = new Equipo("LAP-01", TipoEquipo.LAPTOP, "Laptop", new Prestado());
+        Usuario usuario = new Usuario("1700000001", "Ana Pérez", TipoUsuario.ESTUDIANTE, "0991234567");
+        
+        // Creamos un préstamo que ya fue devuelto (fechaDevolucion no es null)
+        Prestamo prestamo = new Prestamo(equipo, usuario, fechaPrestamo, fechaLimite, fechaDevolucion);
+        List<Prestamo> prestamos = List.of(prestamo);
+        
+        // 2. Llamamos a la clase NUEVA (que aún no existe)
+        PoliticaBloqueo politica = new PoliticaBloqueo();
+        
+        // 3. Esperamos que cuente 1 devolución tardía
+        int tardias = politica.contarTardias(prestamos, usuario.getCedula());
+        
+        assertEquals(1, tardias);
+    }
+}
