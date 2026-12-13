@@ -13,8 +13,18 @@ public class PoliticaBloqueo {
         int total = 0;
 
         for (Prestamo prestamo : prestamos) {
-            if (prestamo.getFechaDevolucion() != null) {
-                total++;
+            // 1. Verificamos que el préstamo sea del usuario indicado
+            if (prestamo.getUsuario().getCedula().equals(cedula)) {
+                
+                // 2. Verificamos que el préstamo ya haya sido devuelto (fecha no nula)
+                if (prestamo.getFechaDevolucion() != null) {
+                    
+                    // 3. Verificamos que la devolución haya sido DESPUÉS de la fecha límite
+                    // (si fue el mismo día o antes, NO es tardía)
+                    if (prestamo.getFechaDevolucion().isAfter(prestamo.getFechaLimite())) {
+                        total++;
+                    }
+                }
             }
         }
 
