@@ -30,4 +30,36 @@ public class PoliticaBloqueoTest {
         
         assertEquals(1, tardias);
     }
+    
+    @Test
+void cp2_devolverElMismoDiaNoEsTardia() {
+
+    LocalDate fechaPrestamo = LocalDate.of(2026, 12, 9);
+    LocalDate fechaLimite = LocalDate.of(2026, 12, 10);
+    LocalDate fechaDevolucion = LocalDate.of(2026, 12, 10);
+
+    Equipo equipo = new Equipo(
+        "LAP-02", TipoEquipo.LAPTOP, "Laptop", new Prestado()
+    );
+
+    Usuario usuario = new Usuario(
+        "1700000001", "Ana Pérez",
+        TipoUsuario.ESTUDIANTE, "0991234567"
+    );
+
+    Prestamo prestamo = new Prestamo(
+        equipo, usuario, fechaPrestamo,
+        fechaLimite, fechaDevolucion
+    );
+
+    List<Prestamo> prestamos = List.of(prestamo);
+
+    PoliticaBloqueo politica = new PoliticaBloqueo();
+
+    int tardias = politica.contarTardias(
+        prestamos, usuario.getCedula()
+    );
+
+    assertEquals(0, tardias);
+}
 }
