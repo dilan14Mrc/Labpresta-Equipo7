@@ -82,4 +82,35 @@ void cp2_devolverElMismoDiaNoEsTardia() {
         // 3. Comprobar que es 0 (no cuenta como tardía)
         assertEquals(0, tardias);
     }
+    
+    @Test
+    void cp3_unaTardiaNoBloquea() {
+
+        LocalDate fechaPrestamo = LocalDate.of(2026, 12, 7);
+        LocalDate fechaLimite = LocalDate.of(2026, 12, 8);
+        LocalDate fechaDevolucion = LocalDate.of(2026, 12, 10);
+
+        LocalDate hoy = LocalDate.of(2026, 12, 11);
+
+        Equipo equipo = new Equipo(
+            "LAP-03", TipoEquipo.LAPTOP, "Laptop", new Prestado()
+        );
+
+        Usuario usuario = new Usuario(
+            "1700000001", "Ana Pérez",
+            TipoUsuario.ESTUDIANTE, "0991234567"
+        );
+
+        Prestamo prestamo = new Prestamo(
+            equipo, usuario, fechaPrestamo,
+            fechaLimite, fechaDevolucion
+        );
+
+        List<Prestamo> prestamos = List.of(prestamo);
+
+        assertFalse(
+            PoliticaBloqueo.estaBloqueado(prestamos, usuario, hoy)
+        );
+    }
+
 }
