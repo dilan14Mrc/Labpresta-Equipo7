@@ -145,4 +145,47 @@ void cp2_devolverElMismoDiaNoEsTardia() {
         assertTrue(bloqueado, "El usuario debería estar bloqueado por tener 2 tardías");
         assertEquals(LocalDate.of(2026, 12, 17), fechaDesbloqueo, "La fecha de desbloqueo debe ser 17/12");
     }
+    
+@Test
+void cp5_diaDieciseisSigueBloqueado() {
+
+    LocalDate hoy = LocalDate.of(2026, 12, 16);
+
+    Equipo eq1 = new Equipo(
+        "LAP-01", TipoEquipo.LAPTOP, "Laptop 1", new Prestado()
+    );
+
+    Equipo eq2 = new Equipo(
+        "LAP-02", TipoEquipo.LAPTOP, "Laptop 2", new Prestado()
+    );
+
+    Usuario usuario = new Usuario(
+        "1700000001", "Usuario Prueba",
+        TipoUsuario.ESTUDIANTE, "0991234567"
+    );
+
+    // Primera devolución tardía
+    Prestamo p1 = new Prestamo(
+        eq1, usuario,
+        LocalDate.of(2026, 12, 1),
+        LocalDate.of(2026, 12, 4),
+        LocalDate.of(2026, 12, 5)
+    );
+
+    // Segunda devolución tardía
+    Prestamo p2 = new Prestamo(
+        eq2, usuario,
+        LocalDate.of(2026, 12, 5),
+        LocalDate.of(2026, 12, 8),
+        LocalDate.of(2026, 12, 10)
+    );
+
+    List<Prestamo> prestamos = List.of(p1, p2);
+
+    // El día 16 todavía debe estar bloqueado
+    assertTrue(
+        PoliticaBloqueo.estaBloqueado(prestamos, usuario, hoy),
+        "El usuario debe seguir bloqueado el 16/12/2026"
+    );
+}
 }
