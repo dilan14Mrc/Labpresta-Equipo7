@@ -15,14 +15,10 @@ public class PoliticaBloqueo {
         int total = 0;
 
         for (Prestamo prestamo : prestamos) {
-            // 1. Verificamos que el préstamo sea del usuario indicado
             if (prestamo.getUsuario().getCedula().equals(cedula)) {
-                
-                // 2. Verificamos que el préstamo ya haya sido devuelto (fecha no nula)
+
                 if (prestamo.getFechaDevolucion() != null) {
-                    
-                    // 3. Verificamos que la devolución haya sido DESPUÉS de la fecha límite
-                    // (si fue el mismo día o antes, NO es tardía)
+
                     if (prestamo.getFechaDevolucion().isAfter(prestamo.getFechaLimite())) {
                         total++;
                     }
@@ -32,11 +28,35 @@ public class PoliticaBloqueo {
 
         return total;
     }
-    
+
+    public static LocalDate fechaDesbloqueo(List<Prestamo> prestamos, Usuario usuario) {
+        int total = 0;
+        LocalDate ultimaTardia = null;
+
+        for (Prestamo prestamo : prestamos) {
+            if (prestamo.getUsuario().getCedula().equals(usuario.getCedula())
+                    && prestamo.getFechaDevolucion() != null
+                    && prestamo.getFechaDevolucion().isAfter(prestamo.getFechaLimite())) {
+
+                total++;
+
+                if (ultimaTardia == null
+                        || prestamo.getFechaDevolucion().isAfter(ultimaTardia)) {
+                    ultimaTardia = prestamo.getFechaDevolucion();
+                }
+            }
+        }
+
+        if (total < MAX_TARDIAS) {
+            return null;
+        }
+
+        return ultimaTardia.plusDays(DIAS_BLOQUEO);
+    }
+
     public static boolean estaBloqueado(List<Prestamo> prestamos, Usuario usuario, LocalDate hoy) {
-        // Como el test dice que "una tardía no bloquea", 
-        // la lógica mínima es devolver false para este caso.
-        // (Si en el futuro hay otra regla, se agregaría aquí).
-        return false;
+        LocalDate desbloqueo = fechaDesbloqueo(prestamos, usuario);
+
+        return desbloqueo != null && hoy.isBefore(desbloqueo);
     }
 }
