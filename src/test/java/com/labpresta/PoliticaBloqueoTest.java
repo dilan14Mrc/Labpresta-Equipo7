@@ -112,5 +112,37 @@ void cp2_devolverElMismoDiaNoEsTardia() {
             PoliticaBloqueo.estaBloqueado(prestamos, usuario, hoy)
         );
     }
+    
+         @Test
+    void cp4_dosTardiasBloqueanSieteDias() {
+        // 1. Datos: Hoy es 12/12/2026
+        LocalDate hoy = LocalDate.of(2026, 12, 12);
+        
+        Equipo eq1 = new Equipo("LAP-01", TipoEquipo.LAPTOP, "Laptop 1", new Prestado());
+        Equipo eq2 = new Equipo("LAP-02", TipoEquipo.LAPTOP, "Laptop 2", new Prestado());
+        Usuario usuario = new Usuario("1700000001", "Usuario Prueba", TipoUsuario.ESTUDIANTE, "0991234567");
 
+        // Primer atraso: Límite 04/12, devuelto el 05/12
+        Prestamo p1 = new Prestamo(eq1, usuario, LocalDate.of(2026, 12, 1), 
+                LocalDate.of(2026, 12, 4), LocalDate.of(2026, 12, 5));
+
+        // Segundo atraso (el más reciente): Límite 08/12, devuelto el 10/12
+        Prestamo p2 = new Prestamo(eq2, usuario, LocalDate.of(2026, 12, 5), 
+                LocalDate.of(2026, 12, 8), LocalDate.of(2026, 12, 10));
+
+        List<Prestamo> prestamos = List.of(p1, p2);
+
+        // 2. Ejecutar la política
+        PoliticaBloqueo politica = new PoliticaBloqueo();
+        
+        // Pasamos el objeto 'usuario', no la cédula
+        boolean bloqueado = politica.estaBloqueado(prestamos, usuario, hoy);
+        
+        // Y la fecha de desbloqueo también recibe el objeto 'usuario'
+        LocalDate fechaDesbloqueo = politica.fechaDesbloqueo(prestamos, usuario);
+
+        // 3. Comprobar resultados
+        assertTrue(bloqueado, "El usuario debería estar bloqueado por tener 2 tardías");
+        assertEquals(LocalDate.of(2026, 12, 17), fechaDesbloqueo, "La fecha de desbloqueo debe ser 17/12");
+    }
 }
