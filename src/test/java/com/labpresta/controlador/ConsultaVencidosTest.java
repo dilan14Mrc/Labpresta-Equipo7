@@ -36,4 +36,19 @@ public class ConsultaVencidosTest {
 
         assertTrue(resultado.isEmpty());
     }
+    
+    @Test
+    public void cp4_ordenDeMasAMenosAtrasado() {
+        Usuario usuario = DatosPrueba.usuario("1700000001", "Ana Pérez", "0991234567");
+        Prestamo a = DatosPrueba.prestamo(DatosPrueba.equipo("LAP-01"), usuario, LocalDate.of(2026, 12, 11), null);
+        Prestamo b = DatosPrueba.prestamo(DatosPrueba.equipo("LAP-02"), usuario, LocalDate.of(2026, 12, 7), null);
+        Prestamo c = DatosPrueba.prestamo(DatosPrueba.equipo("LAP-03"), usuario, LocalDate.of(2026, 12, 9), null);
+
+        List<Prestamo> resultado = ConsultaVencidos.listarVencidos(List.of(a, b, c), HOY);
+
+        assertEquals(3, resultado.size());
+        assertEquals(5, resultado.get(0).diasDeAtraso(HOY));
+        assertEquals(3, resultado.get(1).diasDeAtraso(HOY));
+        assertEquals(1, resultado.get(2).diasDeAtraso(HOY));
+    }
 }
