@@ -188,4 +188,30 @@ void cp5_diaDieciseisSigueBloqueado() {
         "El usuario debe seguir bloqueado el 16/12/2026"
     );
 }
+     @Test
+    void cp6_diaDiecisieteYaNoEstaBloqueado() {
+        // Datos: Mismos datos de CP4, pero hoy es 17/12/2026
+        LocalDate hoy = LocalDate.of(2026, 12, 17);
+        
+        Equipo eq1 = new Equipo("LAP-01", TipoEquipo.LAPTOP, "Laptop 1", new Prestado());
+        Equipo eq2 = new Equipo("LAP-02", TipoEquipo.LAPTOP, "Laptop 2", new Prestado());
+        Usuario usuario = new Usuario("1700000001", "Usuario Prueba", TipoUsuario.ESTUDIANTE, "0991234567");
+
+        // Primer atraso: Límite 04/12, devuelto el 05/12
+        Prestamo p1 = new Prestamo(eq1, usuario, LocalDate.of(2026, 12, 1), 
+                LocalDate.of(2026, 12, 4), LocalDate.of(2026, 12, 5));
+
+        // Segundo atraso (el más reciente): Límite 08/12, devuelto el 10/12
+        Prestamo p2 = new Prestamo(eq2, usuario, LocalDate.of(2026, 12, 5), 
+                LocalDate.of(2026, 12, 8), LocalDate.of(2026, 12, 10));
+
+        List<Prestamo> prestamos = List.of(p1, p2);
+
+        PoliticaBloqueo politica = new PoliticaBloqueo();
+        
+        // HOY ES 17/12 -> Ya NO debe estar bloqueado (el desbloqueo era el 17/12)
+        boolean bloqueado = politica.estaBloqueado(prestamos, usuario, hoy);
+
+        assertFalse(bloqueado, "El usuario ya no debería estar bloqueado el día 17");
+    }
 }
