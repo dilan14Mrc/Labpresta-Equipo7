@@ -3,6 +3,7 @@ package com.labpresta.controlador;
 import com.labpresta.modelo.Prestamo;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class ConsultaVencidos {
@@ -13,6 +14,8 @@ public class ConsultaVencidos {
             resultado.add(p);
         }
     }
+    resultado.sort(Comparator.comparingLong((Prestamo p)
+            -> p.diasDeAtraso(hoy)).reversed());
     return resultado;
 }
 }
