@@ -7,6 +7,12 @@ import java.util.List;
 
 public class ConsultaVencidos {
     public static List<Prestamo> listarVencidos(List<Prestamo> prestamos, LocalDate hoy) {
-        return new ArrayList<>(prestamos); // todavía sin filtros, a propósito
+    List<Prestamo> resultado = new ArrayList<>();
+    for (Prestamo p : prestamos) {
+        if (p.estaActivo()) {
+            resultado.add(p);
+        }
     }
+    return resultado;
+}
 }
