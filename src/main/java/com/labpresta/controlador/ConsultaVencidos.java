@@ -8,14 +8,23 @@ import java.util.List;
 
 public class ConsultaVencidos {
     public static List<Prestamo> listarVencidos(List<Prestamo> prestamos, LocalDate hoy) {
-    List<Prestamo> resultado = new ArrayList<>();
-    for (Prestamo p : prestamos) {
-        if (p.estaActivo() && p.getFechaLimite().isBefore(hoy)) {
-            resultado.add(p);
+        List<Prestamo> resultado = new ArrayList<>();
+        for (Prestamo p : prestamos) {
+            if (p.estaActivo() && p.getFechaLimite().isBefore(hoy)) {
+                resultado.add(p);
+            }
         }
+        resultado.sort(Comparator.comparingLong((Prestamo p)
+                -> p.diasDeAtraso(hoy)).reversed());
+        return resultado;
     }
-    resultado.sort(Comparator.comparingLong((Prestamo p)
-            -> p.diasDeAtraso(hoy)).reversed());
-    return resultado;
-}
+    
+    public record FilaVencido(String codigoEquipo, String nombreUsuario, String telefono, long diasAtraso) {}
+
+    public static FilaVencido filaDe(Prestamo p, LocalDate hoy) {
+        return new FilaVencido(p.getEquipo().getCodigo(),
+                p.getUsuario().getNombreCompleto(),
+                p.getUsuario().getTelefono(),
+                p.diasDeAtraso(hoy));
+    }
 }
