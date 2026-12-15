@@ -27,4 +27,8 @@ public class ConsultaVencidos {
                 p.getUsuario().getTelefono(),
                 p.diasDeAtraso(hoy));
     }
+    
+    public static String mensajeLista(List<Prestamo> vencidos) {
+    return vencidos.isEmpty() ? "No hay préstamos vencidos" : "";
+    }
 }
