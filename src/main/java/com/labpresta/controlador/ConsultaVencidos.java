@@ -10,7 +10,7 @@ public class ConsultaVencidos {
     public static List<Prestamo> listarVencidos(List<Prestamo> prestamos, LocalDate hoy) {
     List<Prestamo> resultado = new ArrayList<>();
     for (Prestamo p : prestamos) {
-        if (p.estaActivo()) {
+        if (p.estaActivo() && !p.getFechaLimite().equals(hoy)) {
             resultado.add(p);
         }
     }
