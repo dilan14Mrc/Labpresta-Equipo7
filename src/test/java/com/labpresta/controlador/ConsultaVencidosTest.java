@@ -27,10 +27,10 @@ public class ConsultaVencidosTest {
     
     @Test
     public void cp2_limiteHoyNoEstaVencido() {
-    Prestamo p = DatosPrueba.prestamo(DatosPrueba.equipo("LAP-01"),
-            DatosPrueba.usuario("1700000001", "Ana Pérez", "0991234567"),
-            LocalDate.of(2026, 12, 12), null);
-    assertTrue(ConsultaVencidos.listarVencidos(List.of(p), HOY).isEmpty());
+        Prestamo p = DatosPrueba.prestamo(DatosPrueba.equipo("LAP-01"),
+        DatosPrueba.usuario("1700000001", "Ana Pérez", "0991234567"),
+        LocalDate.of(2026, 12, 12), null);
+        assertTrue(ConsultaVencidos.listarVencidos(List.of(p), HOY).isEmpty());
     }
 
     @Test
@@ -58,5 +58,13 @@ public class ConsultaVencidosTest {
         assertEquals(5, resultado.get(0).diasDeAtraso(HOY));
         assertEquals(3, resultado.get(1).diasDeAtraso(HOY));
         assertEquals(1, resultado.get(2).diasDeAtraso(HOY));
+    }
+    
+    @Test
+    public void cp7_limiteFuturoNoAparece() {
+        Prestamo p = DatosPrueba.prestamo(DatosPrueba.equipo("LAP-01"),
+                DatosPrueba.usuario("1700000001", "Ana Pérez", "0991234567"),
+                LocalDate.of(2026, 12, 15), null);
+        assertTrue(ConsultaVencidos.listarVencidos(List.of(p), HOY).isEmpty());
     }
 }
