@@ -61,6 +61,18 @@ public class ConsultaVencidosTest {
     }
     
     @Test
+    public void cp5_filaConEquipoUsuarioTelefonoYDias() {
+    Prestamo p = DatosPrueba.prestamo(DatosPrueba.equipo("LAP-01"),
+            DatosPrueba.usuario("1700000001", "Ana Pérez", "0991234567"),
+            LocalDate.of(2026, 12, 10), null);
+    ConsultaVencidos.FilaVencido fila = ConsultaVencidos.filaDe(p, HOY);
+    assertEquals("LAP-01", fila.codigoEquipo());
+    assertEquals("Ana Pérez", fila.nombreUsuario());
+    assertEquals("0991234567", fila.telefono());
+    assertEquals(2, fila.diasAtraso());
+    }
+    
+    @Test
     public void cp7_limiteFuturoNoAparece() {
         Prestamo p = DatosPrueba.prestamo(DatosPrueba.equipo("LAP-01"),
                 DatosPrueba.usuario("1700000001", "Ana Pérez", "0991234567"),
