@@ -73,6 +73,25 @@ public class ConsultaVencidosTest {
     }
     
     @Test
+    public void cp6_listaVaciaMuestraMensaje() {
+        Usuario u = DatosPrueba.usuario("1700000001", "Ana Pérez", "0991234567");
+        Prestamo devuelto = DatosPrueba.prestamo(DatosPrueba.equipo("LAP-01"), u,
+                LocalDate.of(2026, 12, 10), LocalDate.of(2026, 12, 11));
+        Prestamo futuro = DatosPrueba.prestamo(DatosPrueba.equipo("LAP-02"), u,
+                LocalDate.of(2026, 12, 15), null);
+        Prestamo vencido = DatosPrueba.prestamo(DatosPrueba.equipo("LAP-03"), u,
+                LocalDate.of(2026, 12, 10), null);
+
+        for (List<Prestamo> caso : List.of(List.<Prestamo>of(), List.of(devuelto), List.of(futuro))) {
+            List<Prestamo> r = ConsultaVencidos.listarVencidos(caso, HOY);
+            assertTrue(r.isEmpty());
+            assertEquals("No hay préstamos vencidos", ConsultaVencidos.mensajeLista(r));
+        }
+        assertEquals("", ConsultaVencidos.mensajeLista(
+                ConsultaVencidos.listarVencidos(List.of(vencido), HOY)));
+    }
+    
+    @Test
     public void cp7_limiteFuturoNoAparece() {
         Prestamo p = DatosPrueba.prestamo(DatosPrueba.equipo("LAP-01"),
                 DatosPrueba.usuario("1700000001", "Ana Pérez", "0991234567"),
