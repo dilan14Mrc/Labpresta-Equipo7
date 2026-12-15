@@ -26,6 +26,14 @@ public class ConsultaVencidosTest {
     }
     
     @Test
+    public void cp2_limiteHoyNoEstaVencido() {
+    Prestamo p = DatosPrueba.prestamo(DatosPrueba.equipo("LAP-01"),
+            DatosPrueba.usuario("1700000001", "Ana Pérez", "0991234567"),
+            LocalDate.of(2026, 12, 12), null);
+    assertTrue(ConsultaVencidos.listarVencidos(List.of(p), HOY).isEmpty());
+    }
+
+    @Test
     public void cp3_devueltoTardeNoAparece() {
         Equipo equipo = DatosPrueba.equipo("LAP-01");
         Usuario usuario = DatosPrueba.usuario("1700000001", "Ana Pérez", "0991234567");
