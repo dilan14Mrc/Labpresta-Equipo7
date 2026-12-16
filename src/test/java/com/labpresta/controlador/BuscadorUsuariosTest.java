@@ -23,4 +23,12 @@ public class BuscadorUsuariosTest {
         assertFalse(BuscadorUsuarios.coincide(mariana, "an"));
         assertFalse(BuscadorUsuarios.coincide(pedro, "an"));
     }
+    
+    @Test
+    public void cp2_moApellidoYPeNombre() {
+        assertTrue(BuscadorUsuarios.coincide(joana, "mo"));
+        assertTrue(BuscadorUsuarios.coincide(pedro, "pe"));
+        assertFalse(BuscadorUsuarios.coincide(luis, "pe"));
+        assertFalse(BuscadorUsuarios.coincide(mariana, "mo"));
+    }
 }
