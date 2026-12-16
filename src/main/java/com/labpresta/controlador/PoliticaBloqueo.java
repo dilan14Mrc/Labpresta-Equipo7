@@ -15,7 +15,7 @@ public class PoliticaBloqueo {
         int total = 0;
 
         for (Prestamo prestamo : prestamos) {
-            if (prestamo.getUsuario().getCedula().equals(cedula)) {
+            if (prestamo.getUsuario().getCedula().trim().equals(cedula.trim())) {
 
                 if (prestamo.getFechaDevolucion() != null) {
 
@@ -34,7 +34,7 @@ public class PoliticaBloqueo {
         LocalDate ultimaTardia = null;
 
         for (Prestamo prestamo : prestamos) {
-            if (prestamo.getUsuario().getCedula().equals(usuario.getCedula())
+            if (prestamo.getUsuario().getCedula().trim().equals(usuario.getCedula().trim())
                     && prestamo.getFechaDevolucion() != null
                     && prestamo.getFechaDevolucion().isAfter(prestamo.getFechaLimite())) {
 

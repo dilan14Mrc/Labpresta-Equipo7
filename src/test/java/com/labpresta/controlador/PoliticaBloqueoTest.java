@@ -281,37 +281,39 @@ void cp7_tresTardiasCuentaDesdeLaUltima() {
     );
 }
 
-    @Test
-    void cp11_soloCuentanLasDevolucionesPropias() {
-        // Datos: Hoy es 12/12/2026
-        LocalDate hoy = LocalDate.of(2026, 12, 12);
-        
-        // Usuario 1 (el evaluado, sin devoluciones tardías)
-        Usuario usuarioEvaluado = new Usuario("1700000001", "Ana Pérez", TipoUsuario.ESTUDIANTE, "0991234567");
-        
-        // Usuario 2 (otro usuario con 2 devoluciones tardías)
-        Usuario otroUsuario = new Usuario("1700000002", "Joana Mora", TipoUsuario.ESTUDIANTE, "0987654321");
+@Test
+void cp11_soloCuentanLasDevolucionesPropias() {
+    // Datos: Hoy es 12/12/2026
+    LocalDate hoy = LocalDate.of(2026, 12, 12);
 
-        Equipo eq1 = new Equipo("LAP-01", TipoEquipo.LAPTOP, "Laptop 1", new Prestado());
-        Equipo eq2 = new Equipo("LAP-02", TipoEquipo.LAPTOP, "Laptop 2", new Prestado());
+    // Usuario evaluado, sin devoluciones tardias
+    Usuario usuarioEvaluado = new Usuario("1700000001", "Ana Perez", TipoUsuario.ESTUDIANTE, "0991234567");
 
-        // Préstamos del OTRO usuario (2 tardías)
-        Prestamo p1 = new Prestamo(eq1, otroUsuario, LocalDate.of(2026, 12, 1), 
-                LocalDate.of(2026, 12, 4), LocalDate.of(2026, 12, 5));
-        Prestamo p2 = new Prestamo(eq2, otroUsuario, LocalDate.of(2026, 12, 5), 
-                LocalDate.of(2026, 12, 8), LocalDate.of(2026, 12, 10));
+    // Otro usuario con 2 devoluciones tardias
+    Usuario otroUsuario = new Usuario("1700000002", "Joana Mora", TipoUsuario.ESTUDIANTE, "0987654321");
 
-        List<Prestamo> prestamos = List.of(p1, p2);
+    Equipo eq1 = new Equipo("LAP-01", TipoEquipo.LAPTOP, "Laptop 1", new Prestado());
+    Equipo eq2 = new Equipo("LAP-02", TipoEquipo.LAPTOP, "Laptop 2", new Prestado());
 
-        // 2. Ejecutar la política para el usuario evaluado
-        PoliticaBloqueo politica = new PoliticaBloqueo();
-        int tardias = politica.contarTardias(prestamos, usuarioEvaluado.getCedula());
+    // Prestamos del otro usuario
+    Prestamo p1 = new Prestamo(eq1, otroUsuario, LocalDate.of(2026, 12, 1),
+            LocalDate.of(2026, 12, 4), LocalDate.of(2026, 12, 5));
 
-        // 3. Comprobar: el usuario evaluado no tiene tardías
-        assertEquals(0, tardias, "No debe contar las devoluciones tardías de otro usuario");
-        
-        // Además, no debería estar bloqueado
-        assertFalse(politica.estaBloqueado(prestamos, usuarioEvaluado, hoy), "Este usuario no está bloqueado");
-    }
+    Prestamo p2 = new Prestamo(eq2, otroUsuario, LocalDate.of(2026, 12, 5),
+            LocalDate.of(2026, 12, 8), LocalDate.of(2026, 12, 10));
+
+    List<Prestamo> prestamos = List.of(p1, p2);
+
+    // Ejecutar la politica para el usuario evaluado
+    PoliticaBloqueo politica = new PoliticaBloqueo();
+    int tardias = politica.contarTardias(prestamos, usuarioEvaluado.getCedula());
+
+    // El usuario evaluado no tiene tardias
+    assertEquals(0, tardias, "No debe contar las devoluciones tardias de otro usuario");
+
+    // El usuario evaluado no debe estar bloqueado
+    assertFalse(politica.estaBloqueado(prestamos, usuarioEvaluado, hoy),
+            "Este usuario no esta bloqueado");
+}
 
 }
