@@ -143,7 +143,7 @@ void cp2_devolverElMismoDiaNoEsTardia() {
         LocalDate fechaDesbloqueo = politica.fechaDesbloqueo(prestamos, usuario);
 
         // 3. Comprobar resultados
-        assertTrue(bloqueado, "El usuario debería estar bloqueado por tener 2 tardías");
+        assertTrue(bloqueado, "El usuario deberia estar bloqueado por tener 2 tardias");
         assertEquals(LocalDate.of(2026, 12, 17), fechaDesbloqueo, "La fecha de desbloqueo debe ser 17/12");
     }
     
@@ -213,6 +213,73 @@ void cp5_diaDieciseisSigueBloqueado() {
         // HOY ES 17/12 -> Ya NO debe estar bloqueado (el desbloqueo era el 17/12)
         boolean bloqueado = politica.estaBloqueado(prestamos, usuario, hoy);
 
-        assertFalse(bloqueado, "El usuario ya no debería estar bloqueado el día 17");
+        assertFalse(bloqueado, "El usuario ya no deberia estar bloqueado el dia 17");
     }
+    
+    
+
+@Test
+void cp7_tresTardiasCuentaDesdeLaUltima() {
+
+    LocalDate hoy = LocalDate.of(2026, 12, 15);
+
+    Equipo eq1 = new Equipo(
+        "LAP-01", TipoEquipo.LAPTOP, "Laptop 1", new Prestado()
+    );
+
+    Equipo eq2 = new Equipo(
+        "LAP-02", TipoEquipo.LAPTOP, "Laptop 2", new Prestado()
+    );
+
+    Equipo eq3 = new Equipo(
+        "LAP-03", TipoEquipo.LAPTOP, "Laptop 3", new Prestado()
+    );
+
+    Usuario usuario = new Usuario(
+        "1700000001", "Usuario Prueba",
+        TipoUsuario.ESTUDIANTE, "0991234567"
+    );
+
+    // Primera devolución tardía: 05/12
+    Prestamo p1 = new Prestamo(
+        eq1, usuario,
+        LocalDate.of(2026, 12, 1),
+        LocalDate.of(2026, 12, 4),
+        LocalDate.of(2026, 12, 5)
+    );
+
+    // Segunda devolución tardía: 10/12
+    Prestamo p2 = new Prestamo(
+        eq2, usuario,
+        LocalDate.of(2026, 12, 5),
+        LocalDate.of(2026, 12, 8),
+        LocalDate.of(2026, 12, 10)
+    );
+
+    // Tercera devolución tardía: 12/12
+    Prestamo p3 = new Prestamo(
+        eq3, usuario,
+        LocalDate.of(2026, 12, 10),
+        LocalDate.of(2026, 12, 11),
+        LocalDate.of(2026, 12, 12)
+    );
+
+    List<Prestamo> prestamos = List.of(p1, p2, p3);
+
+    LocalDate fechaDesbloqueo =
+        PoliticaBloqueo.fechaDesbloqueo(prestamos, usuario);
+
+    assertEquals(
+        LocalDate.of(2026, 12, 19),
+        fechaDesbloqueo,
+        "El desbloqueo debe calcularse desde la ultima devolucion tardia"
+    );
+
+    assertTrue(
+        PoliticaBloqueo.estaBloqueado(prestamos, usuario, hoy),
+        "El usuario debe seguir bloqueado el 15/12/2026"
+    );
+}
+
+
 }
