@@ -324,11 +324,19 @@ public final class Estilo {
         tabla.getTableHeader().setPreferredSize(new Dimension(0, 36));
         tabla.getTableHeader().setReorderingAllowed(false);
 
-        DefaultTableCellRenderer encabezado = new DefaultTableCellRenderer();
+        // El borde se pone después de super: si no, Swing lo reemplaza y el título queda corrido.
+        DefaultTableCellRenderer encabezado = new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable t, Object valor, boolean seleccionada,
+                                                           boolean foco, int fila, int columna) {
+                JLabel c = (JLabel) super.getTableCellRendererComponent(t, valor, seleccionada, foco, fila, columna);
+                c.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
+                return c;
+            }
+        };
         encabezado.setBackground(AZUL);
         encabezado.setForeground(Color.WHITE);
         encabezado.setFont(new Font(FUENTE, Font.BOLD, 13));
-        encabezado.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
         for (int i = 0; i < tabla.getColumnModel().getColumnCount(); i++) {
             tabla.getColumnModel().getColumn(i).setHeaderRenderer(encabezado);
         }

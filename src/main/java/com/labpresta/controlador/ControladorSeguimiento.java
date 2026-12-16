@@ -3,7 +3,9 @@ package com.labpresta.controlador;
 import com.labpresta.modelo.Prestamo;
 import com.labpresta.repositorio.Repositorio;
 import com.labpresta.vista.VistaSeguimiento;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 public class ControladorSeguimiento {
 
@@ -20,22 +22,50 @@ public class ControladorSeguimiento {
     }
 
     private void cargar() {
-        vista.limpiar();
+        LocalDate hoy = LocalDate.now();
         String filtro = (String) vista.getCmbFiltro().getSelectedItem();
-        int vencidos = 0;
+        List<Prestamo> prestamos = repositorioPrestamos.listar();
+        List<Prestamo> vencidos = ConsultaVencidos.listarVencidos(prestamos, hoy);
+
         int atrasados = 0;
-        for (Prestamo p : repositorioPrestamos.listar()) {
-            boolean vencido = p.estaVencido();
-            boolean atrasado = p.estaAtrasado();
-            if (vencido) {
-                vencidos++;
-            }
-            if (atrasado) {
+        for (Prestamo p : prestamos) {
+            if (p.estaAtrasado()) {
                 atrasados++;
             }
-            if ("Vencidos".equals(filtro) && !vencido) {
-                continue;
-            }
+        }
+        vista.setResumen(vencidos.size(), atrasados);
+
+        if ("Vencidos".equals(filtro)) {
+            mostrarVencidos(vencidos, hoy);
+        } else {
+            mostrarPrestamos(prestamos, filtro, hoy);
+        }
+    }
+
+    // Filtro "Vencidos": equipo, usuario, teléfono y días de atraso (HU-C4).
+    private void mostrarVencidos(List<Prestamo> vencidos, LocalDate hoy) {
+        vista.usarColumnasVencidos();
+        vista.limpiar();
+        String mensaje = ConsultaVencidos.mensajeLista(vencidos);
+        if (!mensaje.isEmpty()) {
+            vista.mostrarVacio(mensaje);
+            return;
+        }
+        for (Prestamo p : vencidos) {
+            ConsultaVencidos.FilaVencido fila = ConsultaVencidos.filaDe(p, hoy);
+            vista.agregarFila(fila.codigoEquipo(), fila.nombreUsuario(),
+                    fila.telefono(), fila.diasAtraso());
+        }
+        vista.mostrarTabla();
+    }
+
+    // Filtros "Todos" y "Atrasados": igual que en el sprint 1.
+    private void mostrarPrestamos(List<Prestamo> prestamos, String filtro, LocalDate hoy) {
+        vista.usarColumnasPrestamos();
+        vista.limpiar();
+        for (Prestamo p : prestamos) {
+            boolean vencido = p.estaVencido(hoy);
+            boolean atrasado = p.estaAtrasado();
             if ("Atrasados".equals(filtro) && !atrasado) {
                 continue;
             }
@@ -54,6 +84,6 @@ public class ControladorSeguimiento {
                     p.estaActivo() ? "-" : p.getFechaDevolucion().format(FORMATO),
                     estado);
         }
-        vista.setResumen("Vencidos: " + vencidos + "   |   Devueltos con atraso: " + atrasados);
+        vista.mostrarTabla();
     }
 }

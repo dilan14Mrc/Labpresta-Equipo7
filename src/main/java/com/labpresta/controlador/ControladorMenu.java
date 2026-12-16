@@ -13,6 +13,7 @@ import com.labpresta.vista.VistaUsuarios;
 import javax.swing.JFrame;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.time.LocalDate;
 
 public class ControladorMenu {
 
@@ -64,12 +65,8 @@ public class ControladorMenu {
                 mantenimiento++;
             }
         }
-        int activos = 0;
-        for (Prestamo p : repositorioPrestamos.listar()) {
-            if (p.estaVencido()) {
-                activos++;
-            }
-        }
+        int activos = ConsultaVencidos.listarVencidos(
+        repositorioPrestamos.listar(), LocalDate.now()).size();
         vista.setResumen(repositorioEquipos.listar().size(), disponibles, prestados,
                 mantenimiento, repositorioUsuarios.listar().size(), activos);
     }
