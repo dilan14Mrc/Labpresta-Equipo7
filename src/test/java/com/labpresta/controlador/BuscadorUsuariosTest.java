@@ -1,0 +1,26 @@
+package com.labpresta.controlador;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.labpresta.DatosPrueba;
+import com.labpresta.modelo.Usuario;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+public class BuscadorUsuariosTest {
+
+    private final Usuario ana = DatosPrueba.usuario("1700000001", "Ana Pérez", "0991234567");
+    private final Usuario joana = DatosPrueba.usuario("1700000002", "Joana Mora", "0991234567");
+    private final Usuario mariana = DatosPrueba.usuario("1700000003", "Mariana Torres", "0991234567");
+    private final Usuario luis = DatosPrueba.usuario("1700000004", "Luis Andrade", "0991234567");
+    private final Usuario pedro = DatosPrueba.usuario("1700000005", "Pedro Cevallos", "0991234567");
+
+    @Test
+    public void cp1_anSoloPalabrasQueEmpiezanConAn() {
+        assertTrue(BuscadorUsuarios.coincide(ana, "an"));
+        assertTrue(BuscadorUsuarios.coincide(luis, "an"));
+        assertFalse(BuscadorUsuarios.coincide(joana, "an"));
+        assertFalse(BuscadorUsuarios.coincide(mariana, "an"));
+        assertFalse(BuscadorUsuarios.coincide(pedro, "an"));
+    }
+}
