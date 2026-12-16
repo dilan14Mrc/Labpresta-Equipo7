@@ -47,7 +47,7 @@ public class ControladorUsuarios {
         List<Usuario> resultado = new ArrayList<>();
         for (Usuario u : repositorio.listar()) {
             if (normalizar(u.getCedula()).contains(filtro)
-                    || normalizar(u.getNombreCompleto()).contains(filtro)) {
+                    || BuscadorUsuarios.coincide(u, texto)) {
                 resultado.add(u);
             }
         }
