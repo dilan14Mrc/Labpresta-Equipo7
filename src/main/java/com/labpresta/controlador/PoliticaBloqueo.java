@@ -1,5 +1,5 @@
 
-package com.labpresta;
+package com.labpresta.controlador;
 
 import com.labpresta.modelo.Prestamo;
 import com.labpresta.modelo.Usuario;
