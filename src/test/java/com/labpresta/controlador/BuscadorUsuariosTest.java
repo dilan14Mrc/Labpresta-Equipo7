@@ -31,4 +31,11 @@ public class BuscadorUsuariosTest {
         assertFalse(BuscadorUsuarios.coincide(luis, "pe"));
         assertFalse(BuscadorUsuarios.coincide(mariana, "mo"));
     }
+    
+    @Test
+    public void cp3_naEnMedioOAlFinalNoCoincide() {
+        for (Usuario u : List.of(ana, joana, mariana, luis, pedro)) {
+            assertFalse(BuscadorUsuarios.coincide(u, "na"));
+        }
+    }   
 }
