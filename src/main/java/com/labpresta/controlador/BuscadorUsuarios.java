@@ -5,15 +5,35 @@ import java.text.Normalizer;
 
 public class BuscadorUsuarios {
 
-    public static boolean coincide(Usuario usuario, String texto) {
-        String filtro = normalizar(texto);
-        for (String palabra : normalizar(usuario.getNombreCompleto()).split("\\s+")) {
-            if (palabra.startsWith(filtro)) {
-                return true;
+
+public static boolean coincide(Usuario usuario, String texto) {
+    String filtro = normalizar(texto);
+
+    if (filtro.isEmpty()) {
+        return true;
+    }
+
+    String[] palabrasFiltro = filtro.split("\\s+");
+    String[] palabrasNombre = normalizar(usuario.getNombreCompleto()).split("\\s+");
+
+    for (String palabraFiltro : palabrasFiltro) {
+        boolean encontrada = false;
+
+        for (String palabraNombre : palabrasNombre) {
+            if (palabraNombre.startsWith(palabraFiltro)) {
+                encontrada = true;
+                break;
             }
         }
-        return false;
+
+        if (!encontrada) {
+            return false;
+        }
     }
+
+    return true;
+}
+
     private static String normalizar(String texto) {
     if (texto == null) {
         return "";
