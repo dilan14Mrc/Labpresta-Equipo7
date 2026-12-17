@@ -44,5 +44,10 @@ public class BuscadorUsuariosTest {
         assertTrue(BuscadorUsuarios.coincide(ana, "PÉR"));
         assertTrue(BuscadorUsuarios.coincide(ana, "per"));
 }
-
+    @Test
+    public void cp5_cadaPalabraEmpiezaUnaPalabraDelNombre() {
+        assertTrue(BuscadorUsuarios.coincide(ana, "ana pe"));
+        assertFalse(BuscadorUsuarios.coincide(ana, "ana mo"));
+        assertFalse(BuscadorUsuarios.coincide(joana, "ana mo"));
+    }
 }
