@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+import com.labpresta.RepositorioMemoria;
 
 public class PoliticaBloqueoTest {
 
@@ -316,4 +317,32 @@ void cp11_soloCuentanLasDevolucionesPropias() {
             "Este usuario no esta bloqueado");
 }
 
+        @Test
+    void cp9_usuarioSinAtrasosPrestaYDevuelve() {
+        LocalDate hoy = LocalDate.of(2026, 12, 12);
+        String cedula = "1700000001";
+
+        Usuario usuario = new Usuario(cedula, "Ana Pérez", TipoUsuario.ESTUDIANTE, "0991234567");
+        Equipo equipo = new Equipo("LAP-01", TipoEquipo.LAPTOP, "Laptop", new Disponible());
+
+        RepositorioMemoria<Equipo> repoEquipos = new RepositorioMemoria<>(Equipo::getCodigo);
+        RepositorioMemoria<Usuario> repoUsuarios = new RepositorioMemoria<>(Usuario::getCedula);
+        RepositorioMemoria<Prestamo> repoPrestamos = new RepositorioMemoria<>(p -> p.getEquipo().getCodigo());
+
+        repoEquipos.guardar(equipo);
+        repoUsuarios.guardar(usuario);
+
+        ControladorPrestamos controlador = new ControladorPrestamos(null, repoEquipos, repoUsuarios, repoPrestamos);
+
+        // Debe poder prestar sin problemas (usuario sin atrasos)
+        Prestamo prestamo = controlador.prestar(cedula, "LAP-01", hoy, hoy);
+        assertNotNull(prestamo, "El préstamo debe registrarse");
+
+        // El equipo debe quedar en estado Prestado
+        assertTrue(repoEquipos.buscar("LAP-01").getEstado() instanceof Prestado);
+
+        // No debe estar bloqueado (no tiene atrasos)
+        PoliticaBloqueo politica = new PoliticaBloqueo();
+        assertFalse(politica.estaBloqueado(repoPrestamos.listar(), usuario, hoy));
+    }
 }
