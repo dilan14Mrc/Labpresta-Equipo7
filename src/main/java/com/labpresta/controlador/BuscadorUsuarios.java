@@ -7,6 +7,9 @@ public class BuscadorUsuarios {
 
 
 public static boolean coincide(Usuario usuario, String texto) {
+    if (normalizar(usuario.getCedula()).startsWith(normalizar(texto))) {
+        return true;
+    }
     String filtro = normalizar(texto);
 
     if (filtro.isEmpty()) {
