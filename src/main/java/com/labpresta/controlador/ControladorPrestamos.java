@@ -10,7 +10,9 @@ import com.labpresta.vista.VistaPrestar;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Objects;
+
 
 public class ControladorPrestamos {
 
@@ -69,7 +71,51 @@ public class ControladorPrestamos {
         repositorioEquipos.guardar(equipo);
         repositorioPrestamos.guardar(prestamo);
         return prestamo;
+        
     }
+    
+        // Sobrecarga con fecha "hoy" para las pruebas de bloqueo (HU-C5-CP8)
+    public Prestamo prestar(String cedula, String codigoEquipo, LocalDate fechaPrestamo, LocalDate hoy) {
+        Usuario usuario = repositorioUsuarios.buscar(cedula);
+        if (usuario == null) {
+            throw new IllegalArgumentException("El usuario seleccionado no existe.");
+        }
+
+        Equipo equipo = repositorioEquipos.buscar(codigoEquipo);
+        if (equipo == null) {
+            throw new IllegalArgumentException("El equipo seleccionado no existe.");
+        }
+
+        // HU-C5: Validar bloqueo por atrasos antes de prestar
+        PoliticaBloqueo politica = new PoliticaBloqueo();
+        List<Prestamo> todos = repositorioPrestamos.listar();
+
+        if (politica.estaBloqueado(todos, usuario, hoy)) {
+            int tardias = politica.contarTardias(todos, cedula);
+            LocalDate fechaDesbloqueo = politica.fechaDesbloqueo(todos, usuario);
+            throw new IllegalArgumentException(
+                    "Tiene " + tardias + " devoluciones tardías. Podrá volver a pedir desde el "
+                            + fechaDesbloqueo.format(FORMATO)
+            );
+        }
+
+        // HU-C3: solo se presta un equipo Disponible.
+        if (!equipo.getEstado().puedePrestar()) {
+            throw new IllegalArgumentException("El equipo " + equipo.getCodigo()
+                    + " no se puede prestar porque está " + equipo.getEstado().getNombre() + ".");
+        }
+
+        LocalDate fechaLimite = FabricaPoliticaPlazo.crear(usuario.getTipo())
+                .calcularFechaLimite(fechaPrestamo);
+
+        Prestamo prestamo = new Prestamo(equipo, usuario, fechaPrestamo, fechaLimite);
+        equipo.setEstado(new Prestado());
+
+        repositorioEquipos.guardar(equipo);
+        repositorioPrestamos.guardar(prestamo);
+        return prestamo;
+    }
+    
 
     public LocalDate calcularFechaLimite(String cedula, LocalDate fechaPrestamo) {
         Usuario usuario = repositorioUsuarios.buscar(cedula);
