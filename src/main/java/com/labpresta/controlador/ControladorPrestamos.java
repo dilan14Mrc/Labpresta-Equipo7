@@ -45,36 +45,13 @@ public class ControladorPrestamos {
 
     // Registra el préstamo. Si algo no se puede, lanza IllegalArgumentException
     // con el mensaje que se le muestra al usuario.
+    //Metodo de 3 parametros: ahora delega al de 4 con la fecha de hoy
     public Prestamo prestar(String cedula, String codigoEquipo, LocalDate fechaPrestamo) {
-        Usuario usuario = repositorioUsuarios.buscar(cedula);
-        if (usuario == null) {
-            throw new IllegalArgumentException("El usuario seleccionado no existe.");
-        }
-
-        Equipo equipo = repositorioEquipos.buscar(codigoEquipo);
-        if (equipo == null) {
-            throw new IllegalArgumentException("El equipo seleccionado no existe.");
-        }
-
-        // HU-C3: solo se presta un equipo Disponible.
-        if (!equipo.getEstado().puedePrestar()) {
-            throw new IllegalArgumentException("El equipo " + equipo.getCodigo()
-                    + " no se puede prestar porque está " + equipo.getEstado().getNombre() + ".");
-        }
-
-        LocalDate fechaLimite = FabricaPoliticaPlazo.crear(usuario.getTipo())
-                .calcularFechaLimite(fechaPrestamo);
-
-        Prestamo prestamo = new Prestamo(equipo, usuario, fechaPrestamo, fechaLimite);
-        equipo.setEstado(new Prestado());
-
-        repositorioEquipos.guardar(equipo);
-        repositorioPrestamos.guardar(prestamo);
-        return prestamo;
+        return prestar(cedula, codigoEquipo, fechaPrestamo, LocalDate.now());
         
     }
     
-        // Sobrecarga con fecha "hoy" para las pruebas de bloqueo (HU-C5-CP8)
+    // Metodo principal de prestamo con validacion de bloqueo
     public Prestamo prestar(String cedula, String codigoEquipo, LocalDate fechaPrestamo, LocalDate hoy) {
         Usuario usuario = repositorioUsuarios.buscar(cedula);
         if (usuario == null) {
@@ -94,7 +71,8 @@ public class ControladorPrestamos {
             int tardias = politica.contarTardias(todos, cedula);
             LocalDate fechaDesbloqueo = politica.fechaDesbloqueo(todos, usuario);
             throw new IllegalArgumentException(
-                    "Tiene " + tardias + " devoluciones tardías. Podrá volver a pedir desde el "
+                    "El usuario " + usuario.getNombreCompleto() + " está bloqueado por tener "
+                            + tardias + " devoluciones tardías. Podrá volver a pedir equipos desde el "
                             + fechaDesbloqueo.format(FORMATO)
             );
         }
