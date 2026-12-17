@@ -37,5 +37,12 @@ public class BuscadorUsuariosTest {
         for (Usuario u : List.of(ana, joana, mariana, luis, pedro)) {
             assertFalse(BuscadorUsuarios.coincide(u, "na"));
         }
-    }   
+    }
+    
+    @Test
+    public void cp4_mayusculasYTildesNoImportan() {
+        assertTrue(BuscadorUsuarios.coincide(ana, "PÉR"));
+        assertTrue(BuscadorUsuarios.coincide(ana, "per"));
+}
+
 }
