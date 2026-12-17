@@ -50,4 +50,9 @@ public class BuscadorUsuariosTest {
         assertFalse(BuscadorUsuarios.coincide(ana, "ana mo"));
         assertFalse(BuscadorUsuarios.coincide(joana, "ana mo"));
     }
+    @Test
+    public void cp6_cedulaCoincidePorElInicio() {
+        assertTrue(BuscadorUsuarios.coincide(luis, "1700000004"));
+        assertFalse(BuscadorUsuarios.coincide(luis, "0004"));
+}
 }
