@@ -5,44 +5,49 @@ import java.text.Normalizer;
 
 public class BuscadorUsuarios {
 
+    public static boolean coincide(Usuario usuario, String texto) {
+        String filtro = normalizar(texto);
 
-public static boolean coincide(Usuario usuario, String texto) {
-    if (normalizar(usuario.getCedula()).startsWith(normalizar(texto))) {
-        return true;
+        if (normalizar(usuario.getCedula()).startsWith(filtro)
+                || filtro.isEmpty()) {
+            return true;
+        }
+
+        return coincidePorNombre(usuario.getNombreCompleto(), filtro);
     }
-    String filtro = normalizar(texto);
 
-    if (filtro.isEmpty()) {
-        return true;
-    }
+    // Comprueba todas las palabras del filtro
+    private static boolean coincidePorNombre(String nombreCompleto, String filtro) {
+        String[] palabrasNombre = normalizar(nombreCompleto).split("\\s+");
 
-    String[] palabrasFiltro = filtro.split("\\s+");
-    String[] palabrasNombre = normalizar(usuario.getNombreCompleto()).split("\\s+");
-
-    for (String palabraFiltro : palabrasFiltro) {
-        boolean encontrada = false;
-
-        for (String palabraNombre : palabrasNombre) {
-            if (palabraNombre.startsWith(palabraFiltro)) {
-                encontrada = true;
-                break;
+        for (String palabraFiltro : filtro.split("\\s+")) {
+            if (!empiezaAlgunaPalabra(palabrasNombre, palabraFiltro)) {
+                return false;
             }
         }
 
-        if (!encontrada) {
-            return false;
+        return true;
+    }
+
+    // Busca coincidencias por el inicio de cada palabra
+    private static boolean empiezaAlgunaPalabra(String[] palabras, String inicio) {
+        for (String palabra : palabras) {
+            if (palabra.startsWith(inicio)) {
+                return true;
+            }
         }
+        return false;
     }
 
-    return true;
-}
-
+    // Elimina tildes y convierte a minusculas
     private static String normalizar(String texto) {
-    if (texto == null) {
-        return "";
-    }
-    String sinTildes = Normalizer.normalize(texto.trim(), Normalizer.Form.NFD)
-            .replaceAll("\\p{M}", "");
-    return sinTildes.toLowerCase();
+        if (texto == null) {
+            return "";
+        }
+
+        String sinTildes = Normalizer.normalize(texto.trim(), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "");
+
+        return sinTildes.toLowerCase();
     }
 }
