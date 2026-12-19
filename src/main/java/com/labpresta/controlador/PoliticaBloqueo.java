@@ -1,4 +1,3 @@
-
 package com.labpresta.controlador;
 
 import com.labpresta.modelo.Prestamo;
@@ -15,14 +14,8 @@ public class PoliticaBloqueo {
         int total = 0;
 
         for (Prestamo prestamo : prestamos) {
-            if (prestamo.getUsuario().getCedula().trim().equals(cedula.trim())) {
-
-                if (prestamo.getFechaDevolucion() != null) {
-
-                    if (prestamo.getFechaDevolucion().isAfter(prestamo.getFechaLimite())) {
-                        total++;
-                    }
-                }
+            if (esTardiaDe(prestamo, cedula)) {
+                total++;
             }
         }
 
@@ -34,10 +27,7 @@ public class PoliticaBloqueo {
         LocalDate ultimaTardia = null;
 
         for (Prestamo prestamo : prestamos) {
-            if (prestamo.getUsuario().getCedula().trim().equals(usuario.getCedula().trim())
-                    && prestamo.getFechaDevolucion() != null
-                    && prestamo.getFechaDevolucion().isAfter(prestamo.getFechaLimite())) {
-
+            if (esTardiaDe(prestamo, usuario.getCedula())) {
                 total++;
 
                 if (ultimaTardia == null
@@ -58,5 +48,11 @@ public class PoliticaBloqueo {
         LocalDate desbloqueo = fechaDesbloqueo(prestamos, usuario);
 
         return desbloqueo != null && hoy.isBefore(desbloqueo);
+    }
+
+    // Comprueba si la devolucion tardia pertenece al usuario
+    private static boolean esTardiaDe(Prestamo prestamo, String cedula) {
+        return prestamo.getUsuario().getCedula().trim().equals(cedula.trim())
+                && prestamo.estaAtrasado();
     }
 }
