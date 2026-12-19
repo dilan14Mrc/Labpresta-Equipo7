@@ -4,7 +4,6 @@ import com.labpresta.modelo.TipoUsuario;
 import com.labpresta.modelo.Usuario;
 import com.labpresta.repositorio.Repositorio;
 import com.labpresta.vista.VistaUsuarios;
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -35,32 +34,15 @@ public class ControladorUsuarios {
     public List<Usuario> listar() {
         return repositorio.listar();
     }
-
-    // Busca por cédula o por parte del nombre, sin importar mayúsculas,
-    // minúsculas ni tildes. Si el texto está vacío, devuelve todos los usuarios.
+    
     public List<Usuario> buscar(String texto) {
-        String filtro = normalizar(texto);
-        if (filtro.isEmpty()) {
-            return repositorio.listar();
-        }
-
         List<Usuario> resultado = new ArrayList<>();
         for (Usuario u : repositorio.listar()) {
-            if (normalizar(u.getCedula()).contains(filtro)
-                    || BuscadorUsuarios.coincide(u, texto)) {
+            if (BuscadorUsuarios.coincide(u, texto)) {
                 resultado.add(u);
             }
         }
         return resultado;
-    }
-
-    private static String normalizar(String texto) {
-        if (texto == null) {
-            return "";
-        }
-        String sinTildes = Normalizer.normalize(texto.trim(), Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "");
-        return sinTildes.toLowerCase();
     }
 
     public void conectar(VistaUsuarios vista) {
