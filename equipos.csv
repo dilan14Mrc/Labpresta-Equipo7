@@ -3,5 +3,7 @@ LAP-01,LAPTOP,Laptop Dell 14 pulgadas,Prestado
 LAP-02,LAPTOP,Laptop HP 15 pulgadas,Disponible
 LAP-03,LAPTOP,Laptop Lenovo,En mantenimiento
 PRO-01,PROYECTOR,Proyector Epson,Disponible
+PRO-02,PROYECTOR,Proyector BenQ,Prestado
 ARD-01,KIT_ARDUINO,Kit Arduino UNO completo,Disponible
 ARD-02,KIT_ARDUINO,Kit Arduino Mega,Prestado
+OTR-01,OTRO,Parlante portatil,Disponible
